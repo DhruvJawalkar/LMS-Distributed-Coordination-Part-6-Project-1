@@ -1,0 +1,25 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: ${INSTANCE_ID:loan-service}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: false
+
+loan:
+  instance-id: ${INSTANCE_ID:loan-svc-local}
+
+catalog:
+  service:
+    url: ${CATALOG_URL:http://localhost:8083}
+
+logging:
+  level:
+    com.lms.loan: INFO

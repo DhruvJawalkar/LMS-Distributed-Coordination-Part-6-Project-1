@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: catalog-service
+
+logging:
+  level:
+    com.lms.catalog: INFO

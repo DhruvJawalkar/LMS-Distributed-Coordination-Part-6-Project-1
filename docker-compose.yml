@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - lms-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  zookeeper:
+    image: zookeeper:3.9
+    ports:
+      - "2181:2181"
+    environment:
+      ZOO_MY_ID: 1
+    networks:
+      - lms-net
+
+  catalog-svc:
+    build: ./catalog-service
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: 8083
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - lms-net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8083/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  loan-svc-1:
+    build: ./loan-service
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      INSTANCE_ID: loan-svc-1
+      REDIS_HOST: redis
+      CATALOG_URL: http://catalog-svc:8083
+    depends_on:
+      catalog-svc:
+        condition: service_healthy
+    networks:
+      - lms-net
+
+  loan-svc-2:
+    build: ./loan-service
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: 8082
+      INSTANCE_ID: loan-svc-2
+      REDIS_HOST: redis
+      CATALOG_URL: http://catalog-svc:8083
+    depends_on:
+      catalog-svc:
+        condition: service_healthy
+    networks:
+      - lms-net
+
+networks:
+  lms-net:
+    driver: bridge
